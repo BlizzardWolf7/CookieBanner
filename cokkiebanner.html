@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GDPR Cookie Banner</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        .demo-content {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Cookie Banner Styles */
+        .cookie-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #2d2d2d;
+            color: white;
+            padding: 20px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.3);
+            z-index: 9999;
+            transform: translateY(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .cookie-banner.show {
+            transform: translateY(0);
+        }
+
+        .cookie-banner-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .cookie-text {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .cookie-text h3 {
+            margin: 0 0 10px 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .cookie-text p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.4;
+            opacity: 0.9;
+        }
+
+        .cookie-link {
+            color: #ff4444;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .cookie-link:hover {
+            text-decoration: underline;
+        }
+
+        .cookie-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .cookie-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .cookie-btn-accept {
+            background-color: #ff4444;
+            color: white;
+        }
+
+        .cookie-btn-accept:hover {
+            background-color: #e63939;
+        }
+
+        .cookie-btn-decline {
+            background-color: transparent;
+            color: white;
+            border: 2px solid #555;
+        }
+
+        .cookie-btn-decline:hover {
+            background-color: #555;
+        }
+
+        .cookie-btn-settings {
+            background-color: transparent;
+            color: #ff4444;
+            border: 2px solid #ff4444;
+        }
+
+        .cookie-btn-settings:hover {
+            background-color: #ff4444;
+            color: white;
+        }
+
+        /* Settings Modal */
+        .cookie-settings-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .cookie-settings-modal.show {
+            display: flex;
+        }
+
+        .cookie-settings-content {
+            background-color: #2d2d2d;
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .cookie-settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .cookie-settings-header h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .cookie-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cookie-close:hover {
+            color: #ff4444;
+        }
+
+        .cookie-category {
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: #3a3a3a;
+            border-radius: 6px;
+        }
+
+        .cookie-category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .cookie-category h3 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .cookie-category p {
+            margin: 0;
+            font-size: 14px;
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+
+        .cookie-toggle {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .cookie-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .cookie-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #555;
+            transition: .3s;
+            border-radius: 24px;
+        }
+
+        .cookie-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        .cookie-toggle input:checked + .cookie-slider {
+            background-color: #ff4444;
+        }
+
+        .cookie-toggle input:checked + .cookie-slider:before {
+            transform: translateX(26px);
+        }
+
+        .cookie-toggle input:disabled + .cookie-slider {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .cookie-settings-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .cookie-banner-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .cookie-text {
+                min-width: auto;
+            }
+
+            .cookie-buttons {
+                justify-content: center;
+            }
+
+            .cookie-btn {
+                flex: 1;
+                min-width: 120px;
+            }
+
+            .cookie-settings-content {
+                margin: 10px;
+                padding: 20px;
+            }
+
+            .cookie-settings-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-content">
+        <h1>GDPR Cookie Banner Demo</h1>
+        <p>This page demonstrates a GDPR-compliant cookie banner that integrates with the WP Consent API. The banner will appear at the bottom of the page.</p>
+        
+        <h2>Features:</h2>
+        <ul>
+            <li>WP Consent API integration</li>
+            <li>Dark theme with red accents</li>
+            <li>Granular consent management</li>
+            <li>Responsive design</li>
+            <li>Accessible controls</li>
+        </ul>
+
+        <button onclick="showCookieBanner()" style="background: #ff4444; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin-top: 20px;">
+            Show Cookie Banner
+        </button>
+    </div>
+
+    <!-- Cookie Banner -->
+    <div id="cookieBanner" class="cookie-banner">
+        <div class="cookie-banner-content">
+            <div class="cookie-text">
+                <h3>We use cookies</h3>
+                <p>We use cookies to enhance your browsing experience and analyze our traffic. By clicking "Accept All", you consent to our use of cookies. You can manage your preferences or learn more in our <a href="https://simonringwelski.dk/privatlivspolitik/" class="cookie-link">Privacy Policy</a>.</p>
+            </div>
+            <div class="cookie-buttons">
+                <button class="cookie-btn cookie-btn-accept" onclick="acceptAllCookies()">Accept All</button>
+                <button class="cookie-btn cookie-btn-decline" onclick="declineAllCookies()">Decline All</button>
+                <button class="cookie-btn cookie-btn-settings" onclick="showCookieSettings()">Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cookie Settings Modal -->
+    <div id="cookieSettingsModal" class="cookie-settings-modal">
+        <div class="cookie-settings-content">
+            <div class="cookie-settings-header">
+                <h2>Cookie Settings</h2>
+                <button class="cookie-close" onclick="closeCookieSettings()">×</button>
+            </div>
+
+            <div class="cookie-category">
+                <div class="cookie-category-header">
+                    <h3>Necessary Cookies</h3>
+                    <label class="cookie-toggle">
+                        <input type="checkbox" checked disabled>
+                        <span class="cookie-slider"></span>
+                    </label>
+                </div>
+                <p>These cookies are essential for the website to function properly. They cannot be disabled.</p>
+            </div>
+
+            <div class="cookie-category">
+                <div class="cookie-category-header">
+                    <h3>Analytics Cookies</h3>
+                    <label class="cookie-toggle">
+                        <input type="checkbox" id="analytics-toggle">
+                        <span class="cookie-slider"></span>
+                    </label>
+                </div>
+                <p>These cookies help us understand how visitors interact with our website by collecting and reporting information anonymously.</p>
+            </div>
+
+            <div class="cookie-category">
+                <div class="cookie-category-header">
+                    <h3>Marketing Cookies</h3>
+                    <label class="cookie-toggle">
+                        <input type="checkbox" id="marketing-toggle">
+                        <span class="cookie-slider"></span>
+                    </label>
+                </div>
+                <p>These cookies are used to deliver advertisements that are relevant to you and your interests.</p>
+            </div>
+
+            <div class="cookie-category">
+                <div class="cookie-category-header">
+                    <h3>Functional Cookies</h3>
+                    <label class="cookie-toggle">
+                        <input type="checkbox" id="functional-toggle">
+                        <span class="cookie-slider"></span>
+                    </label>
+                </div>
+                <p>These cookies enable enhanced functionality and personalization, such as remembering your preferences.</p>
+            </div>
+
+            <div class="cookie-settings-buttons">
+                <button class="cookie-btn cookie-btn-decline" onclick="closeCookieSettings()">Cancel</button>
+                <button class="cookie-btn cookie-btn-accept" onclick="saveSettings()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // WP Consent API Integration
+        window.wpConsentApi = window.wpConsentApi || {};
+        
+        // Cookie consent state
+        let consentState = {
+            necessary: true,
+            analytics: false,
+            marketing: false,
+            functional: false
+        };
+
+        // Check if consent has been given
+        function hasConsent() {
+            return localStorage.getItem('wp-consent-given') === 'true';
+        }
+
+        // Save consent to localStorage and trigger WP Consent API
+        function saveConsent(categories) {
+            consentState = { ...consentState, ...categories };
+            localStorage.setItem('wp-consent-state', JSON.stringify(consentState));
+            localStorage.setItem('wp-consent-given', 'true');
+            
+            // Trigger WP Consent API events
+            if (window.wpConsentApi) {
+                Object.keys(categories).forEach(category => {
+                    if (categories[category]) {
+                        window.wpConsentApi.consent = window.wpConsentApi.consent || {};
+                        window.wpConsentApi.consent[category] = true;
+                        
+                        // Trigger consent event
+                        window.dispatchEvent(new CustomEvent('wp_consent_given', {
+                            detail: { category: category }
+                        }));
+                    }
+                });
+            }
+            
+            hideCookieBanner();
+        }
+
+        // Load saved consent state
+        function loadConsentState() {
+            const saved = localStorage.getItem('wp-consent-state');
+            if (saved) {
+                consentState = JSON.parse(saved);
+                updateToggleStates();
+            }
+        }
+
+        // Update toggle states in settings modal
+        function updateToggleStates() {
+            document.getElementById('analytics-toggle').checked = consentState.analytics;
+            document.getElementById('marketing-toggle').checked = consentState.marketing;
+            document.getElementById('functional-toggle').checked = consentState.functional;
+        }
+
+        // Show cookie banner
+        function showCookieBanner() {
+            document.getElementById('cookieBanner').classList.add('show');
+        }
+
+        // Hide cookie banner
+        function hideCookieBanner() {
+            document.getElementById('cookieBanner').classList.remove('show');
+        }
+
+        // Accept all cookies
+        function acceptAllCookies() {
+            saveConsent({
+                necessary: true,
+                analytics: true,
+                marketing: true,
+                functional: true
+            });
+        }
+
+        // Decline all non-necessary cookies
+        function declineAllCookies() {
+            saveConsent({
+                necessary: true,
+                analytics: false,
+                marketing: false,
+                functional: false
+            });
+        }
+
+        // Show cookie settings modal
+        function showCookieSettings() {
+            loadConsentState();
+            document.getElementById('cookieSettingsModal').classList.add('show');
+        }
+
+        // Close cookie settings modal
+        function closeCookieSettings() {
+            document.getElementById('cookieSettingsModal').classList.remove('show');
+        }
+
+        // Save custom settings
+        function saveSettings() {
+            const analytics = document.getElementById('analytics-toggle').checked;
+            const marketing = document.getElementById('marketing-toggle').checked;
+            const functional = document.getElementById('functional-toggle').checked;
+            
+            saveConsent({
+                necessary: true,
+                analytics: analytics,
+                marketing: marketing,
+                functional: functional
+            });
+            
+            closeCookieSettings();
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show banner if consent hasn't been given
+            if (!hasConsent()) {
+                setTimeout(showCookieBanner, 1000);
+            }
+            
+            // Load saved consent state
+            loadConsentState();
+            
+            // Initialize WP Consent API
+            if (window.wpConsentApi) {
+                window.wpConsentApi.consent = consentState;
+            }
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('cookieSettingsModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCookieSettings();
+            }
+        });
+    </script>
+</body>
+</html>
